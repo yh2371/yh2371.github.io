@@ -1,0 +1,974 @@
+<title>PhysPony</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Spectral:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --paper:#ffffff; --surface:#fafafa; --surface-2:#f2f2f3; --panel:#ffffff;
+  --ink:#1a1a1c; --ink-2:#44464c; --muted:#6e7279;
+  --line:#e4e4e7; --line-2:#cfcfd4;
+  --kin:#c96a14; --phys:#2f6fd0; --pony:#a33d8f;
+  --stage-bg:#0e1013;
+  --f-display:"Spectral", Georgia, "Times New Roman", serif;
+  --f-ui:"Source Sans 3", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111315; --surface:#17191c; --surface-2:#1e2024; --panel:#17191c;
+    --ink:#eceae6; --ink-2:#b6b9bf; --muted:#8a8f97;
+    --line:#292c31; --line-2:#3a3e45;
+    --kin:#ce7f22; --phys:#4f8cff; --pony:#c15aa8;
+    --stage-bg:#0a0c0e;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111315; --surface:#17191c; --surface-2:#1e2024; --panel:#17191c;
+  --ink:#eceae6; --ink-2:#b6b9bf; --muted:#8a8f97;
+  --line:#292c31; --line-2:#3a3e45;
+  --kin:#ce7f22; --phys:#4f8cff; --pony:#c15aa8;
+  --stage-bg:#0a0c0e;
+}
+
+*{box-sizing:border-box}
+body{background:var(--paper); color:var(--ink); font-family:var(--f-ui); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0; font-family:var(--f-display); font-weight:600; text-wrap:balance; letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+img,video{max-width:100%; display:block}
+:focus-visible{outline:2px solid var(--phys); outline-offset:3px; border-radius:2px}
+
+.wrap{max-width:960px; margin-inline:auto; padding-inline:20px}
+.narrow{max-width:760px; margin-inline:auto}
+section{padding-block:56px}
+section + section{border-top:1px solid var(--line)}
+.center{text-align:center}
+.mono{font-family:var(--f-mono); font-size:.86em}
+.num{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+
+.sec-title{font-size:clamp(23px,3.2vw,29px); text-align:center; margin-bottom:10px}
+.sec-sub{text-align:justify; hyphens:auto; color:var(--muted); font-size:15px; margin-bottom:28px; max-width:62ch; margin-inline:auto}
+.sec-sub.wide{max-width:96ch}
+.body-text{text-align:justify; hyphens:auto; color:var(--ink-2); font-size:17px; line-height:1.68}
+.body-text + .body-text{margin-top:1em}
+.body-text strong{color:var(--ink); font-weight:600}
+
+/* ---------- nav ---------- */
+.nav{position:sticky; top:env(safe-area-inset-top, 0px); z-index:60; background:color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter:blur(12px) saturate(1.5); border-bottom:1px solid var(--line)}
+.nav-in{max-width:960px; margin-inline:auto; padding:0 20px; height:50px; display:flex; align-items:center; justify-content:center; gap:22px; overflow-x:auto; scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{text-decoration:none; color:var(--ink-2); font-size:14px; white-space:nowrap; padding:3px 0; border-bottom:1.5px solid transparent}
+.nav a:hover{color:var(--ink); border-bottom-color:var(--line-2)}
+
+/* ---------- hero ---------- */
+.hero{padding-block:46px 30px; text-align:center}
+.hero h1{font-size:clamp(22px,3.1vw,31px); line-height:1.22; max-width:46ch; margin-inline:auto}
+.authors{margin-top:22px; display:flex; flex-wrap:wrap; justify-content:center; gap:4px 22px; font-size:16px}
+.authors a{text-decoration:none; border-bottom:1px solid var(--line-2); padding-bottom:1px; transition:border-color .15s}
+.authors a:hover{border-bottom-color:var(--ink)}
+.affil{margin-top:7px; color:var(--muted); font-size:14.5px}
+.venue{margin-top:9px; color:var(--ink-2); font-size:15px; font-weight:600; letter-spacing:.01em}
+.btns{margin-top:26px; display:flex; flex-wrap:wrap; justify-content:center; gap:9px}
+.btn{display:inline-flex; align-items:center; gap:8px; padding:8px 17px; border-radius:999px; background:var(--ink); color:var(--paper); font-size:14px; font-weight:600; text-decoration:none; transition:opacity .15s, transform .15s}
+.btn:hover{opacity:.86; transform:translateY(-1px)}
+.btn svg{width:14px; height:14px}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--line-2); font-weight:400}
+
+/* ---------- figures ---------- */
+figure{margin:0}
+.fig{background:#fff; border:1px solid var(--line); border-radius:4px; overflow:hidden}
+.fig img{width:100%}
+figcaption{margin-top:10px; color:var(--muted); font-size:13.5px; line-height:1.55; text-align:justify; hyphens:auto; max-width:70ch; margin-inline:auto}
+.frame{border:1px solid var(--line); border-radius:4px; overflow:hidden; background:var(--stage-bg)}
+.frame video{width:100%; display:block}
+/* the teaser still and the fast-forward occupy the same box and cross-fade; the still
+   is what the page shows at rest, so a first paint is never an empty frame */
+.stage{position:relative; aspect-ratio:16/9}
+.stage img, .stage video{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:opacity .7s ease}
+.stage video{opacity:0}
+.stage.playing img{opacity:0}
+.stage.playing video{opacity:1}
+/* one line of narration per beat of the fast-forward; the slot keeps its height so
+   the page never jumps as the lines swap, and a caption this short reads centred */
+.vcap{margin-top:18px; min-height:1.9em; line-height:1.45; text-align:center; font-size:19px; color:var(--ink); max-width:96ch; margin-inline:auto; transition:opacity .35s ease}
+.vcap b{color:var(--phys); font-weight:600}
+.vcap.out{opacity:0}
+@media (max-width:620px){.vcap{min-height:5em; font-size:16.5px}}
+.agent{align-items:start}
+.agent figcaption{margin-top:10px}
+
+/* ---------- pipeline walkthrough ---------- */
+.pipe{position:relative; background:#fff; border:1px solid var(--line); border-radius:4px; overflow:hidden}
+.pipe img{width:100%; display:block}
+.hl{position:absolute; opacity:0; border:2px solid var(--phys); border-radius:3px; box-shadow:0 0 0 4000px rgba(252,252,253,.72); transition:all .55s cubic-bezier(.4,0,.2,1); pointer-events:none}
+/* starts hidden so the figure's first paint is the undimmed whole diagram, with no dim-flash */
+.steps{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.step{text-align:left; font:inherit; color:inherit; cursor:pointer; background:var(--surface); border:1px solid var(--line); border-top:2px solid var(--line-2); border-radius:3px; padding:13px 15px; transition:border-color .25s, background .25s}
+.step:hover{background:var(--surface-2)}
+.step.on{border-top-color:var(--phys); background:var(--panel); box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.step .k{font-family:var(--f-mono); font-size:11px; letter-spacing:.09em; color:var(--muted); text-transform:uppercase}
+.step h3{font-size:16.5px; margin-top:5px}
+.step p{font-size:14px; color:var(--ink-2); line-height:1.5; margin-top:6px; text-align:justify; hyphens:auto}
+.pipe-bar{display:flex; align-items:center; justify-content:center; gap:12px; margin-top:16px}
+.rail{flex:0 1 220px; height:2px; background:var(--line); border-radius:2px; position:relative}
+.rail i{position:absolute; inset:0 auto 0 0; width:0; background:var(--ink); border-radius:2px}
+.tbtn{font:inherit; font-size:13px; cursor:pointer; background:transparent; color:var(--ink-2); border:1px solid var(--line-2); border-radius:999px; padding:4px 13px; display:inline-flex; align-items:center; gap:6px}
+.tbtn:hover{color:var(--ink); border-color:var(--ink)}
+a.tbtn{text-decoration:none}
+.bib-bar{display:flex; gap:9px; margin-top:12px}
+
+/* ---------- viewer ---------- */
+.picker{display:grid; grid-template-columns:repeat(8,1fr); gap:7px; margin-bottom:16px}
+@media (max-width:1200px){.picker{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:1000px){.picker{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:760px){.picker{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:460px){.picker{grid-template-columns:repeat(2,1fr)}}
+.pick{font:inherit; color:inherit; text-align:left; cursor:pointer; padding:0; overflow:hidden; background:var(--surface); border:1px solid var(--line); border-radius:4px; display:flex; flex-direction:column; transition:border-color .15s, transform .15s}
+.pick:hover{transform:translateY(-2px)}
+.pick[aria-pressed=true]{border-color:var(--ink)}
+.pick img{width:100%; aspect-ratio:1; object-fit:cover; background:var(--surface-2); filter:saturate(.85)}
+.pick[aria-pressed=true] img{filter:none}
+.pick-b{padding:7px 9px 9px}
+.pick-b strong{display:block; font-size:12.5px; font-weight:600; line-height:1.25}
+.pick-b span{display:block; font-family:var(--f-mono); font-size:10px; color:var(--muted); margin-top:3px; line-height:1.4}
+
+.viewer{position:relative; border:1px solid var(--line); border-radius:4px; overflow:hidden; background:var(--stage-bg)}
+#gl{display:block; width:100%; height:clamp(390px,58vh,560px); touch-action:none; cursor:grab}
+#gl:active{cursor:grabbing}
+.panel{position:absolute; top:11px; right:11px; width:216px; z-index:12; background:color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter:blur(14px); border:1px solid var(--line-2); border-radius:4px; font-size:12.5px; max-height:calc(100% - 22px); overflow-y:auto}
+.panel h4{margin:0; padding:8px 11px; font-family:var(--f-mono); font-size:10px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted); font-weight:500; border-bottom:1px solid var(--line); display:flex; justify-content:space-between}
+.pg{padding:10px 11px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:8px}
+.pg:last-child{border-bottom:0}
+.row{display:flex; align-items:center; justify-content:space-between; gap:9px}
+.row label{display:flex; align-items:center; gap:7px; cursor:pointer; user-select:none; line-height:1.3}
+.sw{width:9px; height:9px; border-radius:2px; flex:none}
+.sw.k{background:var(--kin)} .sw.p{background:var(--phys)} .sw.y{background:var(--pony)}
+input[type=checkbox]{accent-color:var(--phys); width:14px; height:14px; margin:0; flex:none}
+input[type=range]{width:100%; accent-color:var(--phys); height:17px; margin:0; cursor:pointer; background:transparent}
+.pv{font-family:var(--f-mono); font-variant-numeric:tabular-nums; font-size:10.5px; color:var(--muted)}
+.seg{display:flex; border:1px solid var(--line-2); border-radius:3px; overflow:hidden}
+.seg button{flex:1; font:inherit; font-size:11.5px; padding:4px 2px; cursor:pointer; background:var(--panel); color:var(--ink-2); border:0; border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink); color:var(--paper); font-weight:600}
+.seg button:disabled{opacity:.4; cursor:not-allowed}
+.pbtn{width:100%; font:inherit; font-size:12.5px; font-weight:600; padding:6px; cursor:pointer; background:var(--panel); color:var(--ink); border:1px solid var(--line-2); border-radius:3px; display:flex; align-items:center; justify-content:center; gap:6px}
+.pbtn.go{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.pip{position:absolute; left:11px; bottom:11px; z-index:12; width:142px; border:1px solid rgba(255,255,255,.22); border-radius:4px; overflow:hidden; background:#000; margin:0}
+.pip video{width:100%; aspect-ratio:1; object-fit:cover}
+.pip figcaption{margin:0; font-family:var(--f-mono); font-size:9px; letter-spacing:.07em; text-transform:uppercase; color:#ccd0d7; background:rgba(8,10,13,.85); padding:3px 6px; text-align:left}
+.hud{position:absolute; left:11px; top:11px; z-index:12; font-family:var(--f-mono); font-size:10.5px; line-height:1.65; color:#d5d9e0; background:rgba(8,10,13,.58); backdrop-filter:blur(6px); padding:6px 9px; border-radius:3px; pointer-events:none}
+.hud b{color:#fff; font-weight:500}
+.loading{position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:var(--stage-bg); color:#9aa1ac; font-family:var(--f-mono); font-size:12px}
+.loading.hide{display:none}
+.hint{margin-top:12px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 20px; font-size:13px; color:var(--muted)}
+.hint kbd{font-family:var(--f-mono); font-size:10.5px; background:var(--surface-2); border:1px solid var(--line); border-bottom-width:2px; border-radius:3px; padding:1px 5px; color:var(--ink-2)}
+
+/* ---------- results ---------- */
+.block{margin-top:40px}
+.block:first-of-type{margin-top:0}
+.block h3{font-size:19px; text-align:center; margin-bottom:8px}
+.block .lead{text-align:center; color:var(--ink-2); font-size:15.5px; max-width:64ch; margin:0 auto 18px}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+
+table{border-collapse:collapse; width:100%; font-size:14.5px; font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:4px}
+th,td{padding:9px 14px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12.5px; font-weight:600; color:var(--muted); background:var(--surface)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.ours td{background:color-mix(in srgb, var(--phys) 7%, transparent)}
+td b{font-weight:700}
+caption{caption-side:bottom; padding-top:10px; color:var(--muted); font-size:13px; text-align:center}
+
+pre{margin:0; background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:15px 17px; overflow-x:auto; font-family:var(--f-mono); font-size:12.5px; line-height:1.6; color:var(--ink-2); text-align:left}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+@media (max-width:620px){
+  .panel{position:static; width:auto; max-height:none; border:0; border-top:1px solid var(--line); border-radius:0; backdrop-filter:none}
+  #gl{height:clamp(300px,50vh,400px)}
+  .pip{width:98px}
+}
+</style>
+
+<nav class="nav"><div class="nav-in">
+  <a href="#abstract">Abstract</a>
+  <a href="#method">Method</a>
+  <a href="#demo">Interactive Demo</a>
+  <a href="#bibtex">BibTeX</a>
+</div></nav>
+
+<header class="hero wrap">
+  <h1>PhysPony: Physics-Aware Global Horse Motion Reconstruction from In-the-Wild Videos</h1>
+  <div class="authors">
+    <a href="https://yh2371.github.io/">Yiming Huang</a>
+    <a href="https://www.grasp.upenn.edu/people/siyu-li/">Siyu Li</a>
+    <a href="https://fengq1a0.github.io/">Qiao Feng</a>
+    <a href="https://lingjie0206.github.io/">Lingjie Liu</a>
+  </div>
+  <div class="affil">University of Pennsylvania</div>
+  <div class="venue">SIGGRAPH Asia 2026</div>
+
+  <div class="btns">
+    <a class="btn" href="https://yh2371.github.io/physpony"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5v9M4.5 7 8 10.5 11.5 7M2 13.5h12"/></svg>arXiv</a>
+    <a class="btn" href="https://github.com/yh2371/PhysPony"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 11 2.5 8l3-3M10.5 5l3 3-3 3"/></svg>Code</a>
+    <a class="btn ghost" href="#demo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.8 14 5v6l-6 3.2L2 11V5z"/><path d="M2 5l6 3.2L14 5M8 8.2v6"/></svg>Interactive Demo</a>
+  </div>
+
+  <figure style="margin-top:34px">
+    <div class="fig stage" id="ffStage">
+      <img src="assets/fig/teaser_fig.jpg" id="ffStill" alt="PhysPony teaser: input video frames above, the reconstructed global horse trajectory in the middle, and the physics-refined simulated rollout below.">
+      <video id="ffVid" src="assets/video/fastforward.mp4" poster="assets/video/fastforward_poster.jpg" muted playsinline preload="auto"></video>
+    </div>
+    <div class="pipe-bar">
+      <button class="tbtn" id="ffBtn"><svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" id="ffIcon"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg><span id="ffLbl">Pause</span></button>
+      <div class="rail"><i id="ffRail"></i></div>
+    </div>
+    <p class="vcap" id="ffCap"></p>
+  </figure>
+</header>
+
+<section id="abstract" class="wrap">
+  <h2 class="sec-title">Abstract</h2>
+  <div class="narrow">
+    <p class="body-text">
+      Reconstructing quadruped motion from in-the-wild videos is vital for understanding animal
+      behavior and advancing legged robot learning, but remains challenging due to the inherent
+      ambiguity of monocular visual cues. Existing methods focus on per-frame pose recovery in
+      camera space while neglecting global trajectory modeling, often resulting in limb ambiguity,
+      inconsistent gait patterns, and physically implausible foot contacts.
+    </p>
+    <p class="body-text">
+      We present <strong>PhysPony</strong>, a framework that unifies global trajectory estimation,
+      local articulation reasoning, and physics-based motion refinement for horses. PhysPony
+      combines global trajectory cues from a foundation 4D reconstruction model, fine-grained
+      articulation features extracted by 2D vision encoders, and physics-based test-time
+      optimization via an hSMAL template-based simulation agent guided by a mocap-pretrained
+      tracking policy. Together, these components enable physically consistent dynamics and stable
+      long-horizon trajectories directly from in-the-wild videos. Experiments on PASCAL,
+      AnimalMotion, and PFERD show that PhysPony substantially outperforms prior approaches in both
+      trajectory coherence and physical plausibility.
+    </p>
+  </div>
+</section>
+
+<section id="method" class="wrap">
+  <h2 class="sec-title">Method</h2>
+  <p class="sec-sub wide">Given a video of a horse, PhysPony recovers a metric-scale camera trajectory from 4D vision foundation models, estimates shape and local articulation with a motion fusion transformer over pretrained encoder features, and refines the combined motion in simulation to fix physical artifacts.</p>
+
+  <div class="pipe" id="pipeFig">
+    <img src="assets/fig/pipeline.jpg" alt="PhysPony pipeline: global trajectory estimation from UniDepthV2 and FastVGGT, a motion fusion transformer distilling a pose reconstruction teacher model, and physics-based test-time refinement with a pretrained tracking policy.">
+    <div class="hl" id="hl"></div>
+  </div>
+
+  <div class="pipe-bar">
+    <button class="tbtn" id="pipeBtn"><svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" id="pipeIcon"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg><span id="pipeLbl">Pause</span></button>
+    <div class="rail"><i id="pipeRail"></i></div>
+  </div>
+
+  <div class="steps" id="steps">
+    <button class="step on" type="button" data-i="0">
+      <span class="k">Sec 4.1</span>
+      <h3>Global Trajectory</h3>
+      <p>FastVGGT predicts camera poses over overlapping 20-frame windows, merged by ICP. UniDepthV2 metric depth fixes the single unknown scale, lifting the track into metres.</p>
+    </button>
+    <button class="step" type="button" data-i="1">
+      <span class="k">Sec 4.2</span>
+      <h3>Local Articulation</h3>
+      <p>A motion fusion transformer aggregates frozen Dessie encoder features into one sequence-level shape and per-frame pose, supervised by teacher distillation, differentiable rendering, and smoothness.</p>
+    </button>
+    <button class="step" type="button" data-i="2">
+      <span class="k">Sec 4.3</span>
+      <h3>Physics Refinement</h3>
+      <p>An hSMAL agent in simulation tracks the reconstruction under a mocap-pretrained policy. A soft trajectory reward matches heading, speed, and trend rather than exact positions.</p>
+    </button>
+  </div>
+
+  <div class="two agent" style="margin-top:34px">
+    <figure>
+      <div class="fig"><img src="assets/fig/hsmal.jpg" alt="The hSMAL simulation agent: articulated skeleton with joint locations on the left, mesh appearance on the right."></div>
+      <figcaption>The hSMAL simulation agent &mdash; 36 joints, 35 actuated, 105 degrees of freedom.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><video id="pvVid" src="assets/video/policy.mp4" poster="assets/video/policy_poster.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="pipe-bar">
+        <button class="tbtn" id="pvBtn"><svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" id="pvIcon"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg><span id="pvLbl">Pause</span></button>
+        <div class="rail"><i id="pvRail"></i></div>
+      </div>
+      <figcaption>The mocap-pretrained tracking policy on held-out PFERD sequences, rendered in Isaac Gym. Green is the reference motion, blue the simulated agent tracking it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="demo" class="wrap">
+  <h2 class="sec-title">Interactive Demo</h2>
+  <p class="sec-sub">Kinematic reconstruction (ghosted) against the physics-refined rollout (solid), with Ponymation as a baseline, in one world frame and on one timebase. Both kinematic tracks are placed by the same metric-scale global trajectory estimated by our pipeline; Ponymation predicts in camera space only, and learns its mesh instead of posing a template, so it is shown at the scale its own canonical space implies. Ground grid squares are 1&nbsp;m. Drag to orbit.</p>
+
+  <div class="picker" id="picker"></div>
+
+  <div class="viewer">
+    <canvas id="gl"></canvas>
+    <div class="loading" id="loading">initialising renderer…</div>
+    <div class="hud" id="hud"></div>
+    <figure class="pip"><video id="pipVid" muted playsinline preload="auto"></video><figcaption>input video</figcaption></figure>
+
+    <div class="panel">
+      <h4>Scene <span id="panelSeq" style="text-transform:none;letter-spacing:0">—</span></h4>
+      <div class="pg">
+        <div class="row"><label for="cbKin"><input type="checkbox" id="cbKin" checked><span class="sw k"></span>Kinematic target <span style="color:var(--muted)">· ghosted</span></label></div>
+        <div class="row"><label for="cbPhys"><input type="checkbox" id="cbPhys" checked><span class="sw p"></span>Physics refined <span style="color:var(--muted)">· solid</span></label></div>
+        <div class="row"><label for="cbPony"><input type="checkbox" id="cbPony"><span class="sw y"></span>Ponymation <span style="color:var(--muted)">· baseline</span></label></div>
+      </div>
+      <div class="pg">
+        <div class="seg" role="group" aria-label="Shading">
+          <button type="button" id="shTex" aria-pressed="true">Textured</button>
+          <button type="button" id="shFlat" aria-pressed="false">Flat</button>
+        </div>
+        <div class="row"><label for="cbOffset"><input type="checkbox" id="cbOffset" checked>Separate side by side</label></div>
+        <div class="row"><label for="cbGrid"><input type="checkbox" id="cbGrid" checked>Ground grid</label></div>
+      </div>
+      <div class="pg">
+        <div class="row"><label for="rFrame">Frame</label><span class="pv" id="vFrame">0</span></div>
+        <input type="range" id="rFrame" min="0" max="1" step="1" value="0">
+        <div class="row"><label for="rFps">Speed</label><span class="pv" id="vFps">30 fps</span></div>
+        <input type="range" id="rFps" min="1" max="60" step="1" value="30">
+        <button class="pbtn go" type="button" id="btnPlay"><svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" id="playIcon"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg><span id="playLabel">Pause</span></button>
+      </div>
+      <div class="pg">
+        <div class="row"><label for="cbFollow"><input type="checkbox" id="cbFollow" checked>Follow the horse</label></div>
+        <button class="pbtn" type="button" id="btnReset">Reset view</button>
+      </div>
+    </div>
+  </div>
+  <div class="hint"><span><kbd>drag</kbd> orbit</span><span><kbd>scroll</kbd> zoom</span><span><kbd>right-drag</kbd> pan</span><span><kbd>space</kbd> play</span><span><kbd>← →</kbd> step</span></div>
+</section>
+
+<section id="bibtex" class="wrap">
+  <h2 class="sec-title">BibTeX</h2>
+  <div class="narrow">
+    <pre id="bibBlock">@inproceedings{huang2026physpony,
+  title     = {PhysPony: Physics-Aware Global Horse Motion Reconstruction from In-the-Wild Videos},
+  author    = {Huang, Yiming and Li, Siyu and Feng, Qiao and Liu, Lingjie},
+  booktitle = {SIGGRAPH Asia 2026 Conference Papers},
+  year      = {2026}
+}</pre>
+    <div class="bib-bar">
+      <button class="tbtn" type="button" id="copyBib">Copy</button>
+      <a class="tbtn" href="assets/physpony.bib">Download .bib</a>
+    </div>
+  </div>
+</section>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============ pipeline walkthrough ============ */
+(function(){
+  // Regions of the paper's own pipeline figure, as fractions of its box.
+  // x starts past the Input Video column (it ends at ~10.4% of the figure width);
+  // boxing only part of that shared column looked like a mistake.
+  // index 0 is the whole figure with nothing dimmed; the three stages follow.
+  // x starts past the Input Video column (it ends at ~10.4% of the figure width),
+  // since that column feeds every stage rather than belonging to one.
+  var R = [
+    null,
+    {left:'12.4%', top:'1%',  width:'61.6%', height:'32.5%'},
+    {left:'12.4%', top:'34%', width:'61.6%', height:'64.2%'},
+    {left:'74.2%', top:'1%',  width:'25.4%', height:'97.2%'}
+  ];
+  var DWELL_FULL = 3400, DWELL_STAGE = 4600;
+  var hl = document.getElementById('hl');
+  var steps = [].slice.call(document.querySelectorAll('.step'));
+  var rail = document.getElementById('pipeRail'), btn = document.getElementById('pipeBtn');
+  var icon = document.getElementById('pipeIcon'), lbl = document.getElementById('pipeLbl');
+  var PLAY = '<path d="M3 1.5 10.5 6 3 10.5z"/>';
+  var PAUSE = '<rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/>';
+  var cur = 0, t0 = 0;
+  var run = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function show(i){
+    cur = i; t0 = performance.now();
+    var r = R[i] || R[1];                 // park on stage 1 so the next fade starts there
+    hl.style.left = r.left; hl.style.top = r.top;
+    hl.style.width = r.width; hl.style.height = r.height;
+    hl.style.opacity = R[i] ? '1' : '0';  // index 0 = undimmed full figure
+    steps.forEach(function(s, k){ s.classList.toggle('on', k === i - 1); });
+  }
+  function setRun(v){
+    run = v; t0 = performance.now();
+    icon.innerHTML = v ? PAUSE : PLAY;
+    lbl.textContent = v ? 'Pause' : 'Play';
+  }
+  steps.forEach(function(s){ s.addEventListener('click', function(){ show(+s.dataset.i + 1); setRun(false); }); });
+  btn.addEventListener('click', function(){ setRun(!run); });
+  (function tick(now){
+    if (run){
+      var u = (now - t0) / (R[cur] ? DWELL_STAGE : DWELL_FULL);
+      if (u >= 1){ show((cur + 1) % R.length); u = 0; }
+      rail.style.width = (u * 100).toFixed(1) + '%';
+    }
+    requestAnimationFrame(tick);
+  })(performance.now());
+  show(0); setRun(run);
+})();
+
+/* ============ bibtex ============ */
+(function(){
+  var btn = document.getElementById('copyBib'), block = document.getElementById('bibBlock');
+  if (!btn || !block) return;
+  btn.addEventListener('click', function(){
+    var text = block.textContent;
+    var done = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback(){
+      // clipboard API is unavailable in some embedded contexts; select-and-copy still works
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(e){ btn.textContent = 'Select and copy'; }
+      document.body.removeChild(ta);
+    }
+  });
+})();
+
+/* ============ video bars (hero fast-forward, tracking-policy rollout) ============
+   Same control as the pipeline walkthrough: one pill button and a progress rail. The
+   hero additionally cross-fades its still out on play and back in when the clip ends. */
+function videoBar(o){
+  var vid = document.getElementById(o.vid), btn = document.getElementById(o.btn);
+  var icon = document.getElementById(o.icon), lbl = document.getElementById(o.lbl);
+  var rail = document.getElementById(o.rail);
+  var stage = o.stage ? document.getElementById(o.stage) : null;
+  if (!vid || !btn) return;
+  var PLAY = '<path d="M3 1.5 10.5 6 3 10.5z"/>';
+  var PAUSE = '<rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/>';
+  // o.hold holds the clip on one frame mid-play, so a short beat stays on screen long
+  // enough to read. It counts as playing: the button still offers Pause.
+  var holding = false, held = false, timer = null, resumeAt = 0;
+  function release(){
+    if (!holding) return;
+    clearTimeout(timer); holding = false;
+    var p = vid.play(); if (p && p.catch) p.catch(function(){ mark(false); });
+  }
+  // background tabs throttle timers, so a hold could otherwise outlast its 2 s
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && holding && Date.now() >= resumeAt) release();
+  });
+  function mark(playing){
+    icon.innerHTML = playing ? PAUSE : PLAY;
+    lbl.textContent = playing ? 'Pause' : (vid.ended ? 'Replay' : 'Play');
+  }
+  function start(){
+    if (stage) stage.classList.add('playing');
+    if (vid.ended){ vid.currentTime = 0; held = false; }
+    var p = vid.play();
+    if (p && p.catch) p.catch(function(){ if (stage) stage.classList.remove('playing'); mark(false); });
+  }
+  btn.addEventListener('click', function(){
+    if (holding){ clearTimeout(timer); holding = false; mark(false); return; }  // a real pause
+    if (vid.paused) start(); else vid.pause();
+  });
+  vid.addEventListener('play', function(){ mark(true); });
+  vid.addEventListener('pause', function(){ if (!holding) mark(false); });
+  vid.addEventListener('ended', function(){ if (stage) stage.classList.remove('playing'); mark(false); });
+  vid.addEventListener('timeupdate', function(){
+    if (vid.duration) rail.style.width = (vid.currentTime / vid.duration * 100).toFixed(1) + '%';
+    if (!o.hold) return;
+    if (vid.currentTime < o.hold.at - 0.5) held = false;            // rewound: arm it again
+    if (!held && !holding && !vid.paused && vid.currentTime >= o.hold.at){
+      held = true; holding = true; vid.pause();
+      resumeAt = Date.now() + o.hold.ms;
+      timer = setTimeout(release, o.hold.ms);
+    }
+  });
+  mark(false);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+}
+/* Beats measured off the clip: input video, shape, global space, the floating
+   artefact it calls out, then physics. Each line is shown from its own `t`. */
+var FF_BEATS = [
+  { t: 0.0,  html: 'Have you ever wondered how this horse moves beyond this fixed 2D view?' },
+  { t: 1.8,  html: 'PhysPony provides an answer by reconstructing not only its <b>local 3D shape and articulation</b>&hellip;' },
+  { t: 8.8,  html: '&hellip;but also its <b>global trajectory</b>, recovered in <b>metric scale</b>.' },
+  { t: 14.4, html: 'However, vision alone can leave <b>artifacts</b> such as <b>floating</b> and <b>foot sliding</b>.' },
+  { t: 16.0, html: 'Hence, PhysPony further integrates <b>physics</b> to refine the motion through <b>tracking in simulation</b>.' }
+];
+(function(){
+  var cap = document.getElementById('ffCap'), vid = document.getElementById('ffVid');
+  if (!cap || !vid) return;
+  var REST = '';            // the still shows no caption; narration starts with the clip
+  var cur = null;
+  function put(html, instant){
+    if (html === cur) return;
+    cur = html;
+    if (instant){ cap.classList.remove('out'); cap.innerHTML = html; return; }
+    cap.classList.add('out');
+    setTimeout(function(){ cap.innerHTML = html; cap.classList.remove('out'); }, 180);
+  }
+  function beatAt(t){
+    var b = FF_BEATS[0];
+    for (var i = 0; i < FF_BEATS.length; i++) if (t >= FF_BEATS[i].t) b = FF_BEATS[i];
+    return b;
+  }
+  // the opening line lands with the first frame rather than fading up after it; only the
+  // changes mid-clip cross-fade
+  vid.addEventListener('play', function(){ put(beatAt(vid.currentTime).html, true); });
+  vid.addEventListener('timeupdate', function(){ put(beatAt(vid.currentTime).html); });
+  vid.addEventListener('ended', function(){ put(REST); });
+  cap.innerHTML = REST; cur = REST;
+})();
+// the clip's own "Floating" label is fully on screen 14.97-15.43 s, so arm at 15.0
+// and park on 15.2 -- the held frame then always shows the annotation.
+videoBar({ vid:'ffVid', btn:'ffBtn', icon:'ffIcon', lbl:'ffLbl', rail:'ffRail', stage:'ffStage',
+           hold:{ at: 15.0, ms: 2000 } });
+videoBar({ vid:'pvVid', btn:'pvBtn', icon:'pvIcon', lbl:'pvLbl', rail:'pvRail' });
+
+/* ============ viewer ============ */
+var ORDER = ['wild00', 'wild91', 'wild58', 'wild66', 'wild30', 'pferd_trot', 'pferd_turn', 'pferd_gait'];
+var loadingEl = document.getElementById('loading');
+function fail(m){ loadingEl.classList.remove('hide'); loadingEl.textContent = m; }
+// Surface a hard failure instead of dying silently behind "initialising renderer".
+window.addEventListener('error', function(ev){
+  if (loadingEl && !loadingEl.classList.contains('hide')) fail('viewer error: ' + (ev.message || 'unknown'));
+});
+
+var manifest = null, glReady = false, topo = null;
+
+function loadBin(url){
+  return fetch(url).then(function(r){
+    if (!r.ok) throw new Error(url + ' → ' + r.status);
+    return r.arrayBuffer();
+  }).then(function(buf){
+    var u = new Uint8Array(buf);
+    if (u.length > 2 && u[0] === 0x1f && u[1] === 0x8b)
+      return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    return buf;
+  });
+}
+
+/* gallery is plain DOM and must survive a missing WebGL context */
+fetch('assets/demo/manifest.json').then(function(r){ return r.json(); })
+  .then(function(m){ manifest = m; buildPicker(); }).catch(function(){});
+
+if (typeof THREE === 'undefined'){ fail('3D library unavailable.'); return; }
+if (typeof DecompressionStream === 'undefined'){ fail('This browser cannot decompress the motion data.'); return; }
+var canvas = document.getElementById('gl'), renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true }); }
+catch (e){ fail('WebGL is not available in this browser.'); return; }
+glReady = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0e1013);
+var camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 600);
+camera.up.set(0, 0, 1);
+scene.add(new THREE.HemisphereLight(0xdfe6f2, 0x3a3630, 0.95));
+var key = new THREE.DirectionalLight(0xfff4e6, 1.2); key.position.set(4, -6, 9); scene.add(key);
+var fillL = new THREE.DirectionalLight(0xcddcf5, 0.45); fillL.position.set(-6, 4, 3); scene.add(fillL);
+var grid = new THREE.GridHelper(80, 80, 0x5d646f, 0x343a44);
+grid.rotation.x = Math.PI / 2; scene.add(grid);
+
+var KIN_COL = 0xff9f3c, PHYS_COL = 0x4f8cff, PONY_COL = 0xd46ab8;
+var texCache = {}, ponyTopo = null;
+var tracks = { kin: { col: KIN_COL }, phys: { col: PHYS_COL }, pony: { col: PONY_COL, ownTopo: true } };
+var state = { seq: null, frames: 0, frame: 0, playing: true, fps: 30, textured: true,
+              offset: true, follow: true, floorZ: 0, min: [0,0,0], span: [1,1,1],
+              sepAxis: new THREE.Vector3(0,1,0), sep: 2.6, meta: null, hasTex: false };
+
+var orbit = { target: new THREE.Vector3(), dist: 9, az: -Math.PI * 0.62, el: 0.26 };
+function applyCamera(){
+  var e = Math.max(-1.42, Math.min(1.42, orbit.el)), r = orbit.dist;
+  camera.position.set(orbit.target.x + r * Math.cos(e) * Math.cos(orbit.az),
+                      orbit.target.y + r * Math.cos(e) * Math.sin(orbit.az),
+                      orbit.target.z + r * Math.sin(e));
+  camera.lookAt(orbit.target);
+}
+(function(){
+  var drag = null, pts = {}, pinch = 0;
+  canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  canvas.addEventListener('pointerdown', function(e){
+    canvas.setPointerCapture(e.pointerId); pts[e.pointerId] = e;
+    drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey };
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if (e.pointerId in pts){
+      pts[e.pointerId] = e;
+      var ids = Object.keys(pts);
+      if (ids.length === 2){
+        var a = pts[ids[0]], b = pts[ids[1]];
+        var d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        if (pinch){ orbit.dist = Math.max(1.6, Math.min(90, orbit.dist * pinch / d)); applyCamera(); }
+        pinch = d; return;
+      }
+    }
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan){
+      var right = new THREE.Vector3().subVectors(camera.position, orbit.target).cross(camera.up).normalize();
+      var up = new THREE.Vector3().crossVectors(right, new THREE.Vector3().subVectors(camera.position, orbit.target)).normalize();
+      var k = orbit.dist * 0.0016;
+      orbit.target.addScaledVector(right, -dx * k).addScaledVector(up, -dy * k);
+      setFollow(false);
+    } else {
+      orbit.az -= dx * 0.006;
+      orbit.el = Math.max(-1.4, Math.min(1.4, orbit.el + dy * 0.005));
+    }
+    applyCamera();
+  });
+  var end = function(e){
+    try { canvas.releasePointerCapture(e.pointerId); } catch(_){}
+    delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = 0; drag = null;
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('wheel', function(e){
+    e.preventDefault();
+    orbit.dist = Math.max(1.6, Math.min(90, orbit.dist * Math.pow(1.0016, e.deltaY)));
+    applyCamera();
+  }, { passive: false });
+})();
+
+function resize(){
+  var w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  var p = renderer.getPixelRatio();
+  if (canvas.width !== Math.round(w * p) || canvas.height !== Math.round(h * p)){
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+}
+
+function buildGeometry(){
+  var g = new THREE.BufferGeometry(), n = topo.expand.length;
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  var uv = new Float32Array(n * 2);
+  for (var i = 0; i < n * 2; i++) uv[i] = topo.uv[i] / 65535;
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setIndex(new THREE.BufferAttribute(topo.index, 1));
+  return g;
+}
+/* Ponymation learns its mesh from an SDF grid instead of posing a template, so it has
+   its own topology and no UV atlas -- appearance arrives as a per-vertex albedo read
+   out of its texture field. */
+function buildPonyGeometry(){
+  var g = new THREE.BufferGeometry(), n = ponyTopo.nVerts;
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setIndex(new THREE.BufferAttribute(ponyTopo.index, 1));
+  return g;
+}
+function makeMesh(pony){
+  var mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .82, metalness: 0, side: THREE.DoubleSide });
+  var m = new THREE.Mesh(pony ? buildPonyGeometry() : buildGeometry(), mat);
+  m.frustumCulled = false; scene.add(m);
+  return { mesh: m, mat: mat };
+}
+function undelta(q, frames, stride){
+  for (var f = 1; f < frames; f++){
+    var o = f * stride, p = o - stride;
+    for (var k = 0; k < stride; k++) q[o + k] = q[p + k] + q[o + k];
+  }
+  return q;
+}
+function writeFrame(tr, f){
+  if (!tr.q || !tr.mesh) return;
+  // the baseline carries its own topology and its own quantisation box, so it
+  // dequantises with tr.min/tr.span and indexes vertices one-to-one
+  var mn = tr.min || state.min, sp = tr.span || state.span, q = tr.q;
+  var pos = tr.mesh.geometry.attributes.position.array;
+  if (tr.ownTopo){
+    var nv = ponyTopo.nVerts, b0 = f * nv * 3;
+    for (var j = 0; j < nv; j++){
+      var sj = b0 + j * 3, oj = j * 3;
+      pos[oj]     = mn[0] + q[sj]     / 65535 * sp[0];
+      pos[oj + 1] = mn[1] + q[sj + 1] / 65535 * sp[1];
+      pos[oj + 2] = mn[2] + q[sj + 2] / 65535 * sp[2];
+    }
+    tr.mesh.geometry.attributes.position.needsUpdate = true;
+    tr.mesh.geometry.computeVertexNormals();
+    return;
+  }
+  var nSrc = topo.nSource, nExp = topo.expand.length, base = f * nSrc * 3;
+  var ex = topo.expand;
+  for (var i = 0; i < nExp; i++){
+    var s = base + ex[i] * 3, o = i * 3;
+    pos[o]     = mn[0] + q[s]     / 65535 * sp[0];
+    pos[o + 1] = mn[1] + q[s + 1] / 65535 * sp[1];
+    pos[o + 2] = mn[2] + q[s + 2] / 65535 * sp[2];
+  }
+  tr.mesh.geometry.attributes.position.needsUpdate = true;
+  tr.mesh.geometry.computeVertexNormals();
+}
+
+var el = {
+  frame: document.getElementById('rFrame'), vFrame: document.getElementById('vFrame'),
+  fps: document.getElementById('rFps'), vFps: document.getElementById('vFps'),
+  play: document.getElementById('btnPlay'), playIcon: document.getElementById('playIcon'),
+  playLabel: document.getElementById('playLabel'), reset: document.getElementById('btnReset'),
+  kin: document.getElementById('cbKin'), phys: document.getElementById('cbPhys'),
+  offset: document.getElementById('cbOffset'), gridCb: document.getElementById('cbGrid'),
+  follow: document.getElementById('cbFollow'), shTex: document.getElementById('shTex'),
+  pony: document.getElementById('cbPony'),
+  shFlat: document.getElementById('shFlat'), hud: document.getElementById('hud'),
+  pip: document.getElementById('pipVid'), seqName: document.getElementById('panelSeq')
+};
+var PLAY_SVG = '<path d="M3 1.5 10.5 6 3 10.5z"/>';
+var PAUSE_SVG = '<rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/>';
+function setPlaying(p){
+  state.playing = p;
+  el.playIcon.innerHTML = p ? PAUSE_SVG : PLAY_SVG;
+  el.playLabel.textContent = p ? 'Pause' : 'Play';
+  if (!p) el.pip.pause();
+}
+function setFollow(f){ state.follow = f; el.follow.checked = f; }
+
+/* Each sequence wears its own baked atlas. The PFERD captures have no
+   appearance model output, so they render flat rather than borrowing another
+   horse's skin. */
+function setShading(textured){
+  textured = textured && state.hasTex;
+  state.textured = textured;
+  el.shTex.setAttribute('aria-pressed', String(textured));
+  el.shFlat.setAttribute('aria-pressed', String(!textured));
+  ['kin', 'phys', 'pony'].forEach(function(k){
+    var t = tracks[k], isKin = (k !== 'phys');
+    if (!t.mat) return;
+    if (k === 'pony'){
+      t.mat.map = null;                       // no atlas: albedo lives in the colour attribute
+      t.mat.vertexColors = textured;
+    } else {
+      t.mat.map = textured ? (texCache[state.seq] || null) : null;
+    }
+    // The kinematic track is the *target*, not a second result, so it is ghosted:
+    // half-transparent and warm-tinted even when textured, against the solid physics
+    // horse. FrontSide while transparent avoids showing the mesh's own interior faces.
+    if (isKin) {
+      // brighter warm tint + a little emissive lift, so the ghost stays legible
+      // against the dark ground and in unlit areas rather than sinking into it
+      // ours ghosts warm, the Ponymation baseline ghosts magenta, so the two
+      // kinematic tracks stay tellable apart even when overlaid
+      t.mat.color.setHex(textured ? (k === 'pony' ? 0xffd8f2 : 0xffd2a0) : t.col);
+      t.mat.emissive.setHex(k === 'pony' ? 0x40163a : 0x4a2e12);
+      t.mat.transparent = true;
+      t.mat.opacity = 0.78;
+      t.mat.side = THREE.FrontSide;
+      t.mat.depthWrite = false;
+    } else {
+      t.mat.color.setHex(textured ? 0xffffff : t.col);
+      t.mat.emissive.setHex(0x000000);
+      t.mat.transparent = false;
+      t.mat.opacity = 1;
+      t.mat.side = THREE.DoubleSide;
+      t.mat.depthWrite = true;
+    }
+    t.mat.needsUpdate = true;
+  });
+}
+function applyOffset(){
+  var d = state.offset ? state.sep : 0;
+  // with the baseline shown, lay the three out: Ponymation | ours-kinematic | physics
+  var hasPony = !!(tracks.pony.q && el.pony.checked);
+  if (tracks.kin.mesh)  tracks.kin.mesh.position.copy(state.sepAxis).multiplyScalar(hasPony ? 0 : -d / 2);
+  if (tracks.phys.mesh) tracks.phys.mesh.position.copy(state.sepAxis).multiplyScalar(d / 2);
+  if (tracks.pony.mesh) tracks.pony.mesh.position.copy(state.sepAxis).multiplyScalar(hasPony ? -d / 2 : 0);
+}
+
+el.frame.addEventListener('input', function(){ state.frame = +this.value; setPlaying(false); syncFrame(true); });
+el.fps.addEventListener('input', function(){
+  state.fps = +this.value; el.vFps.textContent = state.fps + ' fps';
+  if (el.pip.readyState) el.pip.playbackRate = Math.max(0.0625, Math.min(16, state.fps / 30));
+});
+el.play.addEventListener('click', function(){ setPlaying(!state.playing); });
+el.reset.addEventListener('click', function(){
+  orbit.az = -Math.PI * 0.62; orbit.el = 0.26; orbit.dist = state.resetDist || 9;
+  setFollow(true); applyCamera();
+});
+el.kin.addEventListener('change', function(){ if (tracks.kin.mesh) tracks.kin.mesh.visible = this.checked; });
+el.phys.addEventListener('change', function(){ if (tracks.phys.mesh) tracks.phys.mesh.visible = this.checked; });
+el.pony.addEventListener('change', function(){
+  if (tracks.pony.mesh) tracks.pony.mesh.visible = this.checked && !!tracks.pony.q;
+  applyOffset();
+});
+el.offset.addEventListener('change', function(){ state.offset = this.checked; applyOffset(); });
+el.gridCb.addEventListener('change', function(){ grid.visible = this.checked; });
+el.follow.addEventListener('change', function(){ state.follow = this.checked; });
+el.shTex.addEventListener('click', function(){ if (state.hasTex) setShading(true); });
+el.shFlat.addEventListener('click', function(){ setShading(false); });
+
+document.addEventListener('keydown', function(e){
+  if (/^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(e.target.tagName || '')) return;
+  var r = document.getElementById('demo').getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  if (e.code === 'Space'){ e.preventDefault(); setPlaying(!state.playing); }
+  else if (e.code === 'ArrowRight'){ e.preventDefault(); setPlaying(false); state.frame = (state.frame + 1) % state.frames; syncFrame(true); }
+  else if (e.code === 'ArrowLeft'){ e.preventDefault(); setPlaying(false); state.frame = (state.frame - 1 + state.frames) % state.frames; syncFrame(true); }
+});
+
+function syncFrame(seek){
+  el.frame.value = state.frame;
+  el.vFrame.textContent = state.frame + ' / ' + (state.frames - 1);
+  writeFrame(tracks.kin, state.frame);
+  writeFrame(tracks.phys, state.frame);
+  writeFrame(tracks.pony, state.frame);
+  if (seek && el.pip.readyState >= 1){ try { el.pip.currentTime = state.frame / 30; } catch(e){} }
+  var m = state.meta;
+  if (m) el.hud.innerHTML = '<b>Sample ' + (ORDER.indexOf(state.seq) + 1) + '</b> · ' + m.source +
+    '<br>frame <b>' + state.frame + '</b> · ' + (state.frame / 30).toFixed(2) + ' s' +
+    '<br>grid squares are <b>1 m</b>';
+}
+
+var token = 0;
+function loadSequence(k){
+  if (!glReady || !topo) return;
+  var my = ++token, m = null;
+  manifest.sequences.forEach(function(s){ if (s.key === k) m = s; });
+  if (!m) return;
+  loadingEl.classList.remove('hide');
+  loadingEl.textContent = 'loading ' + m.label.toLowerCase() + '…';
+  setPlaying(false);
+  [].forEach.call(document.getElementById('picker').children, function(b){
+    b.setAttribute('aria-pressed', String(b.dataset.k === k));
+  });
+
+  var jobs = [loadBin('assets/demo/' + k + '_kin.wasm'), loadBin('assets/demo/' + k + '_phys.wasm')];
+  var ponyIdx = -1;
+  if (m.pony){ ponyIdx = jobs.length; jobs.push(loadBin('assets/demo/' + k + '_pony.wasm').catch(function(){ return null; })); }
+  if (m.textured && !texCache[k]){
+    jobs.push(new Promise(function(res){
+      new THREE.TextureLoader().load('assets/demo/' + k + '_texture.jpg', function(t){
+        t.encoding = THREE.sRGBEncoding; texCache[k] = t; res();
+      }, undefined, function(){ res(); });
+    }));
+  }
+  var ponyColIdx = -1;
+  if (m.pony){ ponyColIdx = jobs.length; jobs.push(loadBin('assets/demo/' + k + '_pony_color.wasm').catch(function(){ return null; })); }
+
+  Promise.all(jobs).then(function(r){
+    if (my !== token) return;
+    var stride = manifest.topology.nSource * 3;
+    tracks.kin.q  = undelta(new Uint16Array(r[0]), m.frames, stride);
+    tracks.phys.q = undelta(new Uint16Array(r[1]), m.frames, stride);
+    tracks.pony.q = (ponyIdx >= 0 && r[ponyIdx])
+      ? undelta(new Uint16Array(r[ponyIdx]), m.frames, ponyTopo.nVerts * 3) : null;
+    tracks.pony.min = m.minPony; tracks.pony.span = m.spanPony;
+    if (tracks.pony.q && ponyColIdx >= 0 && r[ponyColIdx] && tracks.pony.mesh){
+      var src = new Uint8Array(r[ponyColIdx]), dst = tracks.pony.mesh.geometry.attributes.color;
+      for (var ci = 0; ci < dst.array.length && ci < src.length; ci++){
+        var u = src[ci] / 255;                                  // sRGB -> linear, as the atlas path does
+        dst.array[ci] = u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4);
+      }
+      dst.needsUpdate = true;
+    }
+    el.pony.disabled = !tracks.pony.q;
+    if (!tracks.pony.q) el.pony.checked = false;
+    if (tracks.pony.mesh) tracks.pony.mesh.visible = !!tracks.pony.q && el.pony.checked;
+
+    state.seq = k; state.meta = m; state.frames = m.frames; state.frame = 0;
+    state.min = m.min; state.span = m.span; state.floorZ = m.floorZ;
+    state.hasTex = !!(m.textured && texCache[k]);
+
+    grid.position.set(0, 0, m.floorZ);
+    el.frame.max = m.frames - 1;
+    el.seqName.textContent = m.frames + ' frames';
+    el.shTex.disabled = !state.hasTex;
+
+    var c0 = m.centroidPhys[0], c1 = m.centroidPhys[m.centroidPhys.length - 1];
+    var dx = c1[0] - c0[0], dy = c1[1] - c0[1], L = Math.hypot(dx, dy);
+    state.sepAxis = L > 1 ? new THREE.Vector3(-dy / L, dx / L, 0) : new THREE.Vector3(0, 1, 0);
+    applyOffset();
+    setShading(true);
+
+    orbit.dist = Math.max(6, Math.min(22, Math.max(m.span[0], m.span[1]) * 0.55 + 5));
+    state.resetDist = orbit.dist;
+    orbit.az = -Math.PI * 0.62; orbit.el = 0.26;
+    setFollow(true);
+
+    el.pip.src = 'assets/demo/' + k + '_input.mp4'; el.pip.load();
+    syncFrame(true);
+    loadingEl.classList.add('hide');
+    setPlaying(true);
+  }).catch(function(e){ if (my === token) fail('could not load this sequence — ' + e.message); });
+}
+
+function buildPicker(){
+  var host = document.getElementById('picker');
+  if (host.children.length) return;
+  ORDER.forEach(function(k, idx){
+    var m = null;
+    manifest.sequences.forEach(function(s){ if (s.key === k) m = s; });
+    if (!m) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pick'; b.dataset.k = k;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<img src="assets/demo/' + k + '_poster.jpg" alt="First frame of sample ' +
+      (idx + 1) + ', a ' + m.source + ' clip"><span class="pick-b"><strong>Sample ' + (idx + 1) +
+      '</strong><span>' + m.source + '<br>' + m.frames + ' fr · ' +
+      (m.frames / 30).toFixed(1) + ' s</span></span>';
+    b.addEventListener('click', function(){ if (glReady && state.seq !== k) loadSequence(k); });
+    host.appendChild(b);
+  });
+}
+
+var acc = 0, last = performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt = Math.min(.25, (now - last) / 1000); last = now;
+  resize();
+  if (state.playing && state.frames > 1){
+    acc += dt * state.fps;
+    if (acc >= 1){
+      var adv = Math.floor(acc); acc -= adv;
+      var prev = state.frame;
+      state.frame = (state.frame + adv) % state.frames;
+      syncFrame(state.frame < prev);
+      if (el.pip.paused && el.pip.readyState >= 2){
+        el.pip.playbackRate = Math.max(0.0625, Math.min(16, state.fps / 30));
+        var p = el.pip.play(); if (p && p.catch) p.catch(function(){});
+      }
+      if (el.pip.readyState >= 2 && Math.abs(el.pip.currentTime - state.frame / 30) > 0.2){
+        try { el.pip.currentTime = state.frame / 30; } catch(e){}
+      }
+    }
+  }
+  if (state.follow && state.meta){
+    var c = (el.phys.checked ? state.meta.centroidPhys : state.meta.centroidKin)[state.frame];
+    if (c){
+      orbit.target.lerp(new THREE.Vector3(c[0], c[1], Math.max(c[2], state.floorZ + 0.6)), .12);
+      applyCamera();
+    }
+  }
+  renderer.render(scene, camera);
+}
+
+Promise.all([
+  manifest ? Promise.resolve(manifest) : fetch('assets/demo/manifest.json').then(function(r){ return r.json(); }),
+  loadBin('assets/demo/topology_uv.wasm'),
+  loadBin('assets/demo/topology_expand.wasm'),
+  loadBin('assets/demo/topology_index.wasm'),
+  loadBin('assets/demo/pony_topology_index.wasm')
+]).then(function(r){
+  manifest = r[0];
+  topo = { uv: new Uint16Array(r[1]), expand: new Uint16Array(r[2]),
+           index: new Uint16Array(r[3]), nSource: r[0].topology.nSource };
+  ponyTopo = { index: new Uint16Array(r[4]), nVerts: r[0].ponyTopology.nVerts };
+  var b = makeMesh(); tracks.phys.mesh = b.mesh; tracks.phys.mat = b.mat;
+  var a = makeMesh(); tracks.kin.mesh = a.mesh; tracks.kin.mat = a.mat;
+  var c = makeMesh(true); tracks.pony.mesh = c.mesh; tracks.pony.mat = c.mat;
+  tracks.phys.mesh.renderOrder = 0; tracks.kin.mesh.renderOrder = 1; tracks.pony.mesh.renderOrder = 1;
+  tracks.pony.mesh.visible = false;
+  applyCamera(); buildPicker();
+  requestAnimationFrame(frame);
+  loadSequence('wild00');
+}).catch(function(e){ fail('could not start the demo — ' + e.message); });
+})();
+</script>
