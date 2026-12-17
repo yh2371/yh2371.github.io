@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:07.280
+CrowdDirector: controllable multi-human motion generation via sparse social coordination.
+
+2
+00:00:07.200 --> 00:00:16.540
+CrowdDirector generates the full-body motion of everyone in a crowd at once. Here, a hundred and twenty-eight people, all generated together.
+
+3
+00:00:17.600 --> 00:00:26.940
+Each person moves in their own way, yet the crowd stays coherent: people gather, talk, and keep a natural distance from one another.
+
+4
+00:00:28.300 --> 00:00:34.200
+We can edit one person by changing their caption. Now, this person waves excitedly.
+
+5
+00:00:34.600 --> 00:00:41.380
+Sparse social commands direct who looks at whom. Four people gradually turn to face one person.
